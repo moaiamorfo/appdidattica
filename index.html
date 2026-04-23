@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Master: Manutenzione e Assistenza Tecnica</title>
+    <!-- Manifest per PWA -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJnameIjogIlB5dGhvbiBNYXN0ZXIgTUFUIiwKICAic2hvcnRfbmFtZSI6ICJQeXRob25NQVQiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y4ZmFmYyIsCiAgInRoZW1lX2NvbG9yIjogIiMwZjE3MmEiCn0=">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .user-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 0.5rem 2rem;
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        nav button.active {
+            color: var(--secondary);
+            border-bottom-color: var(--secondary);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Components */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        h1, h2, h3 { margin-bottom: 1rem; color: var(--primary); }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            position: relative;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .code-block::before {
+            content: "Python";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #333;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            border-radius: 0 8px 0 8px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-success { background: var(--accent); color: white; }
+        .btn:hover { opacity: 0.9; }
+
+        /* Quiz Styles */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover { border-color: var(--secondary); background: #f0f7ff; }
+        .quiz-option.correct { border-color: var(--accent); background: #ecfdf5; }
+        .quiz-option.wrong { border-color: var(--danger); background: #fef2f2; }
+
+        /* Simulation Terminal */
+        .terminal {
+            background: #000;
+            color: #0f0;
+            padding: 1rem;
+            border-radius: 0 0 8px 8px;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100px;
+        }
+
+        .terminal-header {
+            background: #333;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; text-align: center; }
+            main { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="logo-area">
+            <img src="icona.png" alt="Logo" width="40" height="40" onerror="this.src='https://cdn-icons-png.flaticon.com/512/5968/5968350.png'">
+            <h2>Python MAT Master</h2>
+        </div>
+        <div class="badge-container">
+            <div class="user-stat">🏆 Livello: <span id="user-level">1</span></div>
+            <div class="user-stat">⭐ Punti: <span id="user-points">0</span></div>
+        </div>
+    </header>
+
+    <nav id="main-nav">
+        <button onclick="showView('home')" class="active" data-view="home">Introduzione</button>
+        <button onclick="showView('lessons')" data-view="lessons">Lezioni</button>
+        <button onclick="showView('practice')" data-view="practice">Esercitazione</button>
+        <button onclick="showView('quiz')" data-view="quiz">Quiz Challenge</button>
+    </nav>
+
+    <main>
+        <!-- Home View -->
+        <section id="view-home" class="view active">
+            <div class="card">
+                <h1>Benvenuti nel Futuro della Manutenzione</h1>
+                <p>Oggi un tecnico non usa solo pinze e multimetri, ma anche <strong>codice</strong>. Python è il linguaggio leader per l'automazione industriale, la diagnostica e l'Internet of Things (IoT).</p>
+                <div style="text-align: center; margin: 2rem 0;">
+                    <svg width="100" height="100" viewBox="0 0 24 24" fill="var(--secondary)">
+                        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+                    </svg>
+                </div>
+                <h3>Cosa imparerai:</h3>
+                <ul>
+                    <li>Fondamenti della sintassi Python</li>
+                    <li>Gestione di variabili e dati tecnici</li>
+                    <li>Automazione di processi diagnostici</li>
+                    <li>Logica algoritmica applicata</li>
+                </ul>
+                <br>
+                <button class="btn btn-primary" onclick="showView('lessons')">Inizia il Percorso →</button>
+            </div>
+        </section>
+
+        <!-- Lessons View -->
+        <section id="view-lessons" class="view">
+            <div class="card">
+                <h2>Percorso Didattico</h2>
+                <div class="progress-container">
+                    <div id="lesson-progress" class="progress-bar"></div>
+                </div>
+                
+                <div id="lesson-content">
+                    <!-- Dinamico -->
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                    <button id="prev-lesson" class="btn" onclick="changeLesson(-1)">Indietro</button>
+                    <button id="next-lesson" class="btn btn-primary" onclick="changeLesson(1)">Avanti</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice View -->
+        <section id="view-practice" class="view">
+            <div class="card">
+                <h2>Laboratorio Virtuale</h2>
+                <p>Analizza il codice e premi "Esegui" per simulare l'output della console diagnostica.</p>
+                
+                <div class="code-block" contenteditable="true" id="practice-editor">
+# Esempio: Calcolo resistenza equivalente (Serie)
+r1 = 100  # Ohm
+r2 = 220  # Ohm
+res_totale = r1 + r2
+print("Analisi circuito completata...")
+print("Resistenza totale:", res_totale, "Ohm")
+                </div>
+
+                <button class="btn btn-success" onclick="runSimulation()">▶ Esegui Codice</button>
+
+                <div style="margin-top: 1.5rem;">
+                    <div class="terminal-header">
+                        <span>Console Output</span>
+                        <span>status: pronto</span>
+                    </div>
+                    <div class="terminal" id="console-output">
+                        > In attesa di comando...
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Sfida del Momento</h3>
+                <p id="practice-task">Modifica il codice sopra per calcolare la potenza dissipata sapendo che la tensione V è 12V (P = V² / R).</p>
+            </div>
+        </section>
+
+        <!-- Quiz View -->
+        <section id="view-quiz" class="view">
+            <div id="quiz-container">
+                <div class="card">
+                    <h2 id="quiz-question">Preparati alla sfida...</h2>
+                    <div id="quiz-options">
+                        <!-- Dinamico -->
+                    </div>
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-light)">Domanda <span id="current-q-idx">1</span> di <span id="total-q-count">5</span></p>
+                </div>
+            </div>
+            
+            <div id="quiz-result" class="card" style="display:none; text-align: center;">
+                <h2>Test Completato!</h2>
+                <div style="font-size: 3rem; margin: 1rem 0;">🎉</div>
+                <p id="result-text"></p>
+                <button class="btn btn-primary" onclick="resetQuiz()" style="margin-top: 1rem;">Riprova</button>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 1rem; text-align: center; font-size: 0.8rem; color: var(--text-light); background: #eee;">
+        &copy; 2024 - Didattica Digitale per Istituti Tecnici (MAT) - Python Master
+    </footer>
+</div>
+
+<script>
+    // --- STATO DELL'APPLICAZIONE ---
+    const state = {
+        points: 0,
+        level: 1,
+        currentLesson: 0,
+        currentQuiz: 0,
+        completedLessons: new Set(),
+        quizScore: 0
+    };
+
+    // --- CONTENUTI DIDATTICI ---
+    const lessons = [
+        {
+            title: "1. Cos'è Python?",
+            content: `
+                <p>Python è un linguaggio di programmazione <strong>interpretato</strong>. A differenza di altri linguaggi, la sua sintassi è molto vicina alla lingua inglese, rendendolo perfetto per chi lavora in assistenza tecnica.</p>
+                <div class="code-block">print("Sistemi operativi pronti")</div>
+                <p>Il comando <code>print()</code> serve a visualizzare informazioni a video. In un contesto MAT, potresti usarlo per mostrare lo stato di un sensore o il risultato di un test.</p>
+            `
+        },
+        {
+            title: "2. Variabili e Dati Tecnici",
+            content: `
+                <p>Una variabile è come un cassetto dove conserviamo un valore. Possiamo memorizzare numeri (interi o decimali) e testi.</p>
+                <div class="code-block">
+tensione = 230          # Intero (int)
+corrente = 1.5          # Decimale (float)
+componente = "Pompa"    # Testo (string)
+                </div>
+                <p><strong>Nota tecnica:</strong> Python capisce da solo il tipo di dato (tipizzazione dinamica).</p>
+            `
+        },
+        {
+            title: "3. Input e Output",
+            content: `
+                <p>Per rendere un programma interattivo, usiamo <code>input()</code>. Attenzione: tutto ciò che viene inserito tramite tastiera è considerato testo (stringa). Per usarlo nei calcoli, dobbiamo convertirlo.</p>
+                <div class="code-block">
+valore = input("Inserisci temperatura: ")
+temp_num = float(valore) # Conversione
+                </div>
+            `
+        },
+        {
+            title: "4. Condizioni (if/else)",
+            content: `
+                <p>La logica della manutenzione è basata su condizioni: SE un valore è fuori norma, ALLORA intervieni.</p>
+                <div class="code-block">
+temp = 95
+if temp > 90:
+    print("ALLARME: Surriscaldamento!")
+else:
+    print("Sistema operativo normale")
+                </div>
+            `
+        }
+    ];
+
+    const quizData = [
+        {
+            q: "Quale comando si usa per mostrare un messaggio a video?",
+            o: ["input()", "show()", "print()", "output()"],
+            a: 2
+        },
+        {
+            q: "Come si definisce un commento in Python?",
+            o: ["// commento", "/* commento */", "# commento", "-- commento"],
+            a: 2
+        },
+        {
+            q: "Se x = '10', che tipo di dato è x?",
+            o: ["Intero", "Stringa", "Float", "Booleano"],
+            a: 1
+        },
+        {
+            q: "Quale operatore si usa per l'uguaglianza in una condizione?",
+            o: ["=", "==", "===", "is"],
+            a: 1
+        },
+        {
+            q: "Cosa fa il comando float()?",
+            o: ["Arrotonda un numero", "Converte in numero decimale", "Cancella i decimali", "Genera un numero casuale"],
+            a: 1
+        }
+    ];
+
+    // --- LOGICA DI NAVIGAZIONE ---
+    function showView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + viewId).classList.add('active');
+        
+        document.querySelectorAll('nav button').forEach(b => {
+            b.classList.remove('active');
+            if(b.getAttribute('data-view') === viewId) b.classList.add('active');
+        });
+
+        if(viewId === 'lessons') renderLesson();
+        if(viewId === 'quiz' && state.currentQuiz === 0) renderQuiz();
+    }
+
+    // --- LOGICA LEZIONI ---
+    function renderLesson() {
+        const lesson = lessons[state.currentLesson];
+        const container = document.getElementById('lesson-content');
+        container.innerHTML = `<h3>${lesson.title}</h3>${lesson.content}`;
+        
+        const progress = ((state.currentLesson + 1) / lessons.length) * 100;
+        document.getElementById('lesson-progress').style.width = progress + '%';
+        
+        document.getElementById('prev-lesson').disabled = state.currentLesson === 0;
+        document.getElementById('next-lesson').innerText = state.currentLesson === lessons.length - 1 ? 'Concludi Percorso' : 'Avanti';
+    }
+
+    function changeLesson(dir) {
+        if (!state.completedLessons.has(state.currentLesson)) {
+            addPoints(20);
+            state.completedLessons.add(state.currentLesson);
+        }
+
+        state.currentLesson += dir;
+        
+        if (state.currentLesson >= lessons.length) {
+            state.currentLesson = lessons.length - 1;
+            showView('practice');
+            showMessage("Ottimo lavoro! Ora prova a sporcarti le mani nel laboratorio.");
+        } else {
+            renderLesson();
+        }
+    }
+
+    // --- LOGICA SIMULAZIONE (LAB) ---
+    function runSimulation() {
+        const output = document.getElementById('console-output');
+        const code = document.getElementById('practice-editor').innerText;
+        
+        output.innerHTML = "> Avvio script in corso...<br>";
+        
+        // Simulatore molto semplificato dell'output
+        setTimeout(() => {
+            if (code.includes('print')) {
+                // Estrazione semplificata dei print per simulazione visuale
+                const lines = code.split('\n');
+                lines.forEach(line => {
+                    if (line.includes('print')) {
+                        // Simuliamo il calcolo se presente nel testo
+                        let content = line.match(/\((.*)\)/);
+                        if (content) {
+                            let val = content[1].replace(/"/g, '').replace(/'/g, '');
+                            if(val.includes('res_totale')) val = val.replace('res_totale', '320');
+                            output.innerHTML += `> ${val}<br>`;
+                        }
+                    }
+                });
+                addPoints(10);
+            } else {
+                output.innerHTML += "> <span style='color:red'>Errore: Nessun output rilevato. Usa print().</span>";
+            }
+        }, 500);
+    }
+
+    // --- LOGICA QUIZ ---
+    function renderQuiz() {
+        const q = quizData[state.currentQuiz];
+        document.getElementById('current-q-idx').innerText = state.currentQuiz + 1;
+        document.getElementById('total-q-count').innerText = quizData.length;
+        document.getElementById('quiz-question').innerText = q.q;
+        
+        const optionsDiv = document.getElementById('quiz-options');
+        optionsDiv.innerHTML = '';
+        
+        q.o.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(idx);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx) {
+        const q = quizData[state.currentQuiz];
+        const options = document.querySelectorAll('.quiz-option');
+        
+        if (idx === q.a) {
+            options[idx].classList.add('correct');
+            state.quizScore++;
+            addPoints(50);
+        } else {
+            options[idx].classList.add('wrong');
+            options[q.a].classList.add('correct');
+        }
+
+        // Disabilita click ulteriori
+        options.forEach(b => b.onclick = null);
+
+        setTimeout(() => {
+            state.currentQuiz++;
+            if (state.currentQuiz < quizData.length) {
+                renderQuiz();
+            } else {
+                showQuizResult();
+            }
+        }, 1500);
+    }
+
+    function showQuizResult() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultView = document.getElementById('quiz-result');
+        resultView.style.display = 'block';
+        
+        const perc = (state.quizScore / quizData.length) * 100;
+        let msg = `Hai totalizzato ${state.quizScore} su ${quizData.length}. `;
+        if(perc >= 80) msg += "Sei un vero esperto di diagnostica Python!";
+        else if(perc >= 60) msg += "Buon lavoro, ma ripassa i concetti base.";
+        else msg += "Ti serve ancora un po' di pratica in officina digitale.";
+        
+        document.getElementById('result-text').innerText = msg;
+    }
+
+    function resetQuiz() {
+        state.currentQuiz = 0;
+        state.quizScore = 0;
+        document.getElementById('quiz-container').style.display = 'block';
+        document.getElementById('quiz-result').style.display = 'none';
+        renderQuiz();
+    }
+
+    // --- SISTEMA PREMI E UTILITY ---
+    function addPoints(pts) {
+        state.points += pts;
+        document.getElementById('user-points').innerText = state.points;
+        
+        // Level up ogni 200 punti
+        const newLevel = Math.floor(state.points / 200) + 1;
+        if (newLevel > state.level) {
+            state.level = newLevel;
+            document.getElementById('user-level').innerText = state.level;
+            showMessage(`🎊 LIVELLO SUPERATO! Sei al livello ${state.level}`);
+        }
+    }
+
+    function showMessage(text) {
+        const msg = document.createElement('div');
+        msg.style.position = 'fixed';
+        msg.style.bottom = '20px';
+        msg.style.right = '20px';
+        msg.style.background = 'var(--primary)';
+        msg.style.color = 'white';
+        msg.style.padding = '15px 25px';
+        msg.style.borderRadius = '8px';
+        msg.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+        msg.style.zIndex = '1000';
+        msg.innerText = text;
+        document.body.appendChild(msg);
+        
+        setTimeout(() => msg.remove(), 4000);
+    }
+
+    // Init PWA Service Worker (Mock)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            console.log('App pronta per l\'uso offline');
+        });
+    }
+
+    // Caricamento iniziale
+    window.onload = () => {
+        renderLesson();
+    }
+</script>
+
+</body>
+</html>
